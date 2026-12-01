@@ -6,7 +6,7 @@ import { MorphControls } from "./MorphControls";
 import { InspectionControls } from "./InspectionControls";
 import { ColorPicker } from "./ColorPicker";
 import { VehicleStatsMeter } from "./VehicleStatsMeter";
-import { Play, RotateCcw, Save, Sliders, Split, Palette, Gauge, ExternalLink, Layers, BookOpen, Cpu, Wrench } from "lucide-react";
+import { Play, RotateCcw, Save, Sliders, Split, Palette, Gauge, ExternalLink, Layers, BookOpen, Cpu, Wrench, GraduationCap, LayoutDashboard } from "lucide-react";
 
 export const GarageUI: React.FC = () => {
   const { currentVehicle, selectVehicle, resetCustomization, activeTab, setActiveTab } = useVehicleStore();
@@ -76,6 +76,26 @@ export const GarageUI: React.FC = () => {
           >
             <Wrench size={14} />
             <span>Disassembly Lab</span>
+          </button>
+
+          {/* Switch to Learning Lab */}
+          <button
+            onClick={() => setView("LEARN")}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-indigo-500/20 to-cyan-500/20 border border-indigo-400/50 text-indigo-300 hover:brightness-125 transition-all shadow-md shadow-indigo-500/20"
+            title="Open Guided Lessons, Quizzes & Aerospace Manuals"
+          >
+            <GraduationCap size={14} />
+            <span>Learning Lab</span>
+          </button>
+
+          {/* Switch to Role Dashboards */}
+          <button
+            onClick={() => setView("DASHBOARD")}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-purple-500/20 to-indigo-500/20 border border-purple-400/50 text-purple-300 hover:brightness-125 transition-all shadow-md shadow-purple-500/20"
+            title="Open Student, Instructor & Admin Role Dashboards"
+          >
+            <LayoutDashboard size={14} />
+            <span>Dashboards</span>
           </button>
 
           {/* External Navigation Shortcuts */}
