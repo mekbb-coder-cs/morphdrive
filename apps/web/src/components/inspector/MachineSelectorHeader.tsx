@@ -1,6 +1,7 @@
 import React from "react";
 import { useInspectionStore } from "../../stores/useInspectionStore";
 import { useDisassemblyStore } from "../../stores/useDisassemblyStore";
+import { useLearningStore } from "../../stores/useLearningStore";
 import { MACHINES_LIST, MachineMetadata } from "../../data/machinesData";
 import { useGameStore } from "../../stores/useGameStore";
 import {
@@ -12,6 +13,8 @@ import {
   ChevronDown,
   Sparkles,
   Wrench,
+  GraduationCap,
+  LayoutDashboard,
 } from "lucide-react";
 
 interface Props {
@@ -99,6 +102,29 @@ export const MachineSelectorHeader: React.FC<Props> = ({ metadata }) => {
         >
           <Wrench size={14} />
           <span className="hidden sm:inline">Disassembly Lab</span>
+        </button>
+
+        {/* Switch to Learning Lab */}
+        <button
+          onClick={() => {
+            useLearningStore.getState().setMachineId(currentMachineId);
+            setView("LEARN");
+          }}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 hover:bg-indigo-500/30 transition-all shadow-sm"
+          title="Open Guided Lessons & Quizzes"
+        >
+          <GraduationCap size={14} />
+          <span className="hidden sm:inline">Learning Lab</span>
+        </button>
+
+        {/* Switch to Dashboards */}
+        <button
+          onClick={() => setView("DASHBOARD")}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-500/20 border border-purple-400/40 text-purple-300 hover:bg-purple-500/30 transition-all shadow-sm"
+          title="Open Role-Based Dashboards & Analytics"
+        >
+          <LayoutDashboard size={14} />
+          <span className="hidden sm:inline">Dashboards</span>
         </button>
 
         {/* Switch to Vehicle Garage Mode */}
