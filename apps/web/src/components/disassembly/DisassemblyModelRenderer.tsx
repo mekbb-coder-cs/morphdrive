@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useGLTF, TransformControls } from "@react-three/drei";
 import { useFrame, ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
+import { gsap } from "gsap";
 import { useDisassemblyStore } from "../../stores/useDisassemblyStore";
 import { MachineMetadata } from "../../data/machinesData";
 import {
@@ -28,12 +29,13 @@ export const DisassemblyModelRenderer: React.FC<Props> = ({ metadata, orbitContr
   } = useDisassemblyStore();
 
   const { scene } = useGLTF(metadata.glbAssetUrl);
-
   const clonedScene = useMemo(() => scene.clone(true), [scene]);
 
   const initialPositions = useRef<Map<string, THREE.Vector3>>(new Map());
   const initialRotations = useRef<Map<string, THREE.Euler>>(new Map());
   const meshesRef = useRef<Map<string, THREE.Mesh>>(new Map());
+  const prevDisassembledRef = useRef<string[]>([]);
+  const isDraggingRef = useRef(false);
 
   const [activeMeshObj, setActiveMeshObj] = useState<THREE.Mesh | null>(null);
 
@@ -42,6 +44,7 @@ export const DisassemblyModelRenderer: React.FC<Props> = ({ metadata, orbitContr
     initialPositions.current.clear();
     initialRotations.current.clear();
     meshesRef.current.clear();
+    prevDisassembledRef.current = [];
 
     clonedScene.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
@@ -75,35 +78,72 @@ export const DisassemblyModelRenderer: React.FC<Props> = ({ metadata, orbitContr
     }
   }, [activeTransformMesh, disassembledParts]);
 
-  // Animate parts to the workbench tray or back to original position
-  useFrame((state, delta) => {
+  // GSAP Step Animation on Disassembly and Undo
+  useEffect(() => {
+    const prev = prevDisassembledRef.current;
+    const current = disassembledParts;
+    const dag = MACHINE_DAGS[currentMachineId];
+
+    // Detect newly disassembled part
+    const added = current.filter((p) => !prev.includes(p));
+    added.forEach((partName) => {
+      const mesh = meshesRef.current.get(partName);
+      const basePos = initialPositions.current.get(partName);
+      if (!mesh || !basePos) return;
+
+      const idx = current.indexOf(partName);
+      const trayX = 2.5;
+      const trayY = -0.9 + Math.floor(idx / 3) * 0.22;
+      const trayZ = -0.75 + (idx % 3) * 0.75;
+
+      const rule = dag?.rules[partName];
+      const vec = rule?.extractionVector || [0, 1.2, 0];
+
+      // Two-stage GSAP mechanical animation: lift along extraction vector, then travel to tray
+      gsap.killTweensOf(mesh.position);
+      const tl = gsap.timeline();
+      tl.to(mesh.position, {
+        x: basePos.x + vec[0],
+        y: basePos.y + vec[1],
+        z: basePos.z + vec[2],
+        duration: 0.35,
+        ease: "power2.out",
+      }).to(mesh.position, {
+        x: trayX,
+        y: trayY,
+        z: trayZ,
+        duration: 0.55,
+        ease: "power2.inOut",
+      });
+    });
+
+    // Detect undone (restored) part
+    const removed = prev.filter((p) => !current.includes(p));
+    removed.forEach((partName) => {
+      const mesh = meshesRef.current.get(partName);
+      const basePos = initialPositions.current.get(partName);
+      if (!mesh || !basePos) return;
+
+      gsap.killTweensOf(mesh.position);
+      gsap.to(mesh.position, {
+        x: basePos.x,
+        y: basePos.y,
+        z: basePos.z,
+        duration: 0.5,
+        ease: "power2.inOut",
+      });
+    });
+
+    prevDisassembledRef.current = [...current];
+  }, [disassembledParts, currentMachineId]);
+
+  // Handle pulse highlighting in useFrame
+  useFrame((state) => {
     const time = state.clock.getElapsedTime();
     const pulse = (Math.sin(time * 5) + 1) / 2;
 
     meshesRef.current.forEach((mesh, name) => {
-      const basePos = initialPositions.current.get(name);
-      if (!basePos) return;
-
       const isDisassembled = disassembledParts.includes(name);
-
-      if (isDisassembled) {
-        // Disassembled: animate to virtual workbench tray (world x = 2.0, resting on tray)
-        const idx = disassembledParts.indexOf(name);
-        const trayX = 2.5;
-        const trayY = -0.9 + Math.floor(idx / 3) * 0.22;
-        const trayZ = -0.75 + (idx % 3) * 0.75;
-
-        mesh.position.x = THREE.MathUtils.damp(mesh.position.x, trayX, 8, delta);
-        mesh.position.y = THREE.MathUtils.damp(mesh.position.y, trayY, 8, delta);
-        mesh.position.z = THREE.MathUtils.damp(mesh.position.z, trayZ, 8, delta);
-      } else if (activeTransformMesh !== name) {
-        // In assembly: smoothly maintain or restore base position
-        mesh.position.x = THREE.MathUtils.damp(mesh.position.x, basePos.x, 12, delta);
-        mesh.position.y = THREE.MathUtils.damp(mesh.position.y, basePos.y, 12, delta);
-        mesh.position.z = THREE.MathUtils.damp(mesh.position.z, basePos.z, 12, delta);
-      }
-
-      // Dynamic Shaders and Emissive Highlighting
       const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial;
       if (!mat) return;
 
@@ -123,7 +163,7 @@ export const DisassemblyModelRenderer: React.FC<Props> = ({ metadata, orbitContr
       } else if (isCandidate) {
         // Removable candidate: soft green rim indicator
         mat.emissive = new THREE.Color(0x00e5a3);
-        mat.emissiveIntensity = 0.25;
+        mat.emissiveIntensity = 0.2 + pulse * 0.2;
       } else {
         mat.emissive = new THREE.Color(0x000000);
         mat.emissiveIntensity = 0;
@@ -133,12 +173,14 @@ export const DisassemblyModelRenderer: React.FC<Props> = ({ metadata, orbitContr
 
   const handlePointerOver = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
-    document.body.style.cursor = "grab";
+    document.body.style.cursor = isDraggingRef.current ? "grabbing" : "grab";
   };
 
   const handlePointerOut = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
-    document.body.style.cursor = "default";
+    if (!isDraggingRef.current) {
+      document.body.style.cursor = "default";
+    }
   };
 
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
@@ -151,6 +193,9 @@ export const DisassemblyModelRenderer: React.FC<Props> = ({ metadata, orbitContr
   };
 
   const handleTransformMouseUp = () => {
+    isDraggingRef.current = false;
+    document.body.style.cursor = "default";
+
     if (!activeTransformMesh) return;
     const mesh = meshesRef.current.get(activeTransformMesh);
     const basePos = initialPositions.current.get(activeTransformMesh);
@@ -162,8 +207,24 @@ export const DisassemblyModelRenderer: React.FC<Props> = ({ metadata, orbitContr
       // User dragged part out: validate with DAG
       const success = attemptDisassemblePart(activeTransformMesh);
       if (!success) {
-        // Blocked! Mesh position will snap back in useFrame
+        // Blocked! Elastic snap-back
+        gsap.to(mesh.position, {
+          x: basePos.x,
+          y: basePos.y,
+          z: basePos.z,
+          duration: 0.45,
+          ease: "elastic.out(1, 0.4)",
+        });
       }
+    } else {
+      // Didn't drag past threshold, smooth return to base position
+      gsap.to(mesh.position, {
+        x: basePos.x,
+        y: basePos.y,
+        z: basePos.z,
+        duration: 0.3,
+        ease: "power2.out",
+      });
     }
   };
 
@@ -183,6 +244,8 @@ export const DisassemblyModelRenderer: React.FC<Props> = ({ metadata, orbitContr
           mode="translate"
           size={0.65}
           onMouseDown={() => {
+            isDraggingRef.current = true;
+            document.body.style.cursor = "grabbing";
             if (orbitControlsRef.current) orbitControlsRef.current.enabled = false;
           }}
           onMouseUp={() => {
