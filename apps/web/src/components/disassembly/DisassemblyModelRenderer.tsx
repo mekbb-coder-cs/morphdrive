@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { gsap } from "gsap";
 import { useDisassemblyStore } from "../../stores/useDisassemblyStore";
 import { MachineMetadata } from "../../data/machinesData";
+import { resolveAssetUrl } from "../../utils/assetLoader";
 import {
   checkDisassemblyRule,
   getRemovableParts,
@@ -28,7 +29,7 @@ export const DisassemblyModelRenderer: React.FC<Props> = ({ metadata, orbitContr
     setActiveTransformMesh,
   } = useDisassemblyStore();
 
-  const { scene } = useGLTF(metadata.glbAssetUrl);
+  const { scene } = useGLTF(resolveAssetUrl(metadata.glbAssetUrl));
   const clonedScene = useMemo(() => scene.clone(true), [scene]);
 
   const initialPositions = useRef<Map<string, THREE.Vector3>>(new Map());

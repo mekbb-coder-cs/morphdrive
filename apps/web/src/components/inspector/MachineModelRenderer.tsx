@@ -4,6 +4,7 @@ import { useFrame, ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { useInspectionStore } from "../../stores/useInspectionStore";
 import { MachineMetadata, MachinePart } from "../../data/machinesData";
+import { resolveAssetUrl } from "../../utils/assetLoader";
 
 interface Props {
   metadata: MachineMetadata;
@@ -23,7 +24,7 @@ export const MachineModelRenderer: React.FC<Props> = ({ metadata }) => {
     addMeasurementPoint,
   } = useInspectionStore();
 
-  const { scene } = useGLTF(metadata.glbAssetUrl);
+  const { scene } = useGLTF(resolveAssetUrl(metadata.glbAssetUrl));
 
   // Clone scene so each machine change has clean isolated node instances
   const clonedScene = useMemo(() => {

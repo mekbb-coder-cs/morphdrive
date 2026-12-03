@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import { useReassemblyStore, getInstallableParts } from "../../stores/useReassemblyStore";
 import { MachineMetadata } from "../../data/machinesData";
 import { MACHINE_DAGS } from "../../data/dependencyGraph";
+import { resolveAssetUrl } from "../../utils/assetLoader";
 
 interface Props {
   metadata: MachineMetadata;
@@ -27,7 +28,7 @@ export const ReassemblyModelRenderer: React.FC<Props> = ({ metadata }) => {
     setSnapTargetMesh,
   } = useReassemblyStore();
 
-  const { scene } = useGLTF(metadata.glbAssetUrl);
+  const { scene } = useGLTF(resolveAssetUrl(metadata.glbAssetUrl));
   const clonedScene = useMemo(() => scene.clone(true), [scene]);
 
   // Canonical (assembled) positions recorded on mount

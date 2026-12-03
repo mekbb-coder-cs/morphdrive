@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, ContactShadows } from "@react-three/drei";
+import * as THREE from "three";
 import { VehiclePreview } from "./VehiclePreview";
 import { StudioEnvironment } from "./StudioEnvironment";
 import { ErrorBoundary } from "../common/ErrorBoundary";
@@ -64,6 +65,7 @@ export const GarageCanvas: React.FC = () => {
           minPolarAngle={Math.PI / 8}
           maxPolarAngle={Math.PI / 2 - 0.05}
           dampingFactor={0.05}
+          touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
         />
       </Canvas>
     </div>

@@ -31,6 +31,7 @@ export const DisassemblyCanvas: React.FC<Props> = ({ metadata }) => {
           minDistance={0.5}
           maxDistance={14}
           maxPolarAngle={Math.PI / 2 + 0.1}
+          touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
         />
 
         {/* Lighting Setup */}

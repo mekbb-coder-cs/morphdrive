@@ -33,6 +33,7 @@ const CameraController: React.FC = () => {
       minDistance={0.4}
       maxDistance={12}
       maxPolarAngle={Math.PI / 2 + 0.15}
+      touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
     />
   );
 };
