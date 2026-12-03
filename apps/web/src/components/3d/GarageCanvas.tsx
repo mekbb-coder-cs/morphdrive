@@ -1,11 +1,14 @@
 import React, { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls, Environment, ContactShadows } from "@react-three/drei";
+import { OrbitControls, ContactShadows } from "@react-three/drei";
 import { VehiclePreview } from "./VehiclePreview";
+import { StudioEnvironment } from "./StudioEnvironment";
+import { ErrorBoundary } from "../common/ErrorBoundary";
 
 export const GarageCanvas: React.FC = () => {
   return (
-    <div className="w-full h-full relative cursor-grab active:cursor-grabbing">
+    <ErrorBoundary fallbackTitle="Vehicle Garage 3D Viewport Error">
+      <div className="w-full h-full relative cursor-grab active:cursor-grabbing">
       <Canvas
         shadows
         camera={{ position: [4.8, 2.4, 5.2], fov: 42 }}
@@ -29,10 +32,8 @@ export const GarageCanvas: React.FC = () => {
         />
         <directionalLight position={[-6, 4, -4]} intensity={0.6} color="#45a29e" />
 
-        {/* HDRI Environment Preset */}
-        <Suspense fallback={null}>
-          <Environment preset="city" />
-        </Suspense>
+        {/* Procedural Studio Environment */}
+        <StudioEnvironment variant="studio" />
 
         {/* 3D Morphable & Inspectable Vehicle */}
         <Suspense fallback={null}>
@@ -66,5 +67,6 @@ export const GarageCanvas: React.FC = () => {
         />
       </Canvas>
     </div>
+    </ErrorBoundary>
   );
 };

@@ -1,12 +1,14 @@
 import React, { Suspense, useEffect, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls, Center, ContactShadows, Environment } from "@react-three/drei";
+import { OrbitControls, Center, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
 import { useInspectionStore } from "../../stores/useInspectionStore";
 import { MachineMetadata } from "../../data/machinesData";
 import { MachineModelRenderer } from "./MachineModelRenderer";
 import { MachineLoadingScreen } from "./MachineLoadingScreen";
 import { MeasurementVisualizer } from "./MeasurementVisualizer";
+import { StudioEnvironment } from "../3d/StudioEnvironment";
+import { ErrorBoundary } from "../common/ErrorBoundary";
 
 interface Props {
   metadata: MachineMetadata;
@@ -43,7 +45,8 @@ export const MachineInspectorCanvas: React.FC<Props> = ({ metadata }) => {
   );
 
   return (
-    <div className="relative w-full h-full select-none overflow-hidden bg-radial from-[#12151e] to-[#08090d]">
+    <ErrorBoundary fallbackTitle="3D Inspection Viewport Error">
+    <div className="relative w-full h-full select-none overflow-hidden bg-[radial-gradient(ellipse_at_center,_#12151e_0%,_#08090d_100%)]">
       <Canvas
         shadows
         camera={{ position: [2.2, 1.8, 3.2], fov: 45 }}
@@ -72,7 +75,7 @@ export const MachineInspectorCanvas: React.FC<Props> = ({ metadata }) => {
         <directionalLight position={[0, -4, -4]} intensity={0.3} color="#ffaa55" />
 
         <Suspense fallback={<MachineLoadingScreen />}>
-          <Environment preset="city" />
+          <StudioEnvironment variant="studio" />
 
           <Center position={[0, 0, 0]}>
             <MachineModelRenderer metadata={metadata} />
@@ -107,5 +110,6 @@ export const MachineInspectorCanvas: React.FC<Props> = ({ metadata }) => {
         </div>
       )}
     </div>
+    </ErrorBoundary>
   );
 };

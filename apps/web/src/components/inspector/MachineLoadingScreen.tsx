@@ -29,9 +29,15 @@ export const MachineLoadingScreen: React.FC = () => {
         </div>
 
         <div className="flex justify-between w-full mt-2 text-[10px] font-mono text-cyan-300/80">
-          <span>Draco Decompression</span>
+          <span>Draco / glTF Stream</span>
           <span>{Math.round(progress)}%</span>
         </div>
+
+        {errors && errors.length > 0 && (
+          <div className="mt-3 w-full p-2 rounded-lg bg-red-950/50 border border-red-500/40 text-[10px] font-mono text-red-300 text-center">
+            Asset load warning: {errors[0]}
+          </div>
+        )}
       </div>
     </Html>
   );

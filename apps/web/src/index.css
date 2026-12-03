@@ -9,6 +9,17 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
     background-color: #08090c;
   }
+
+  /* Prevent browser pinch/scroll hijacking on 3D WebGL viewports on tablets */
+  canvas {
+    touch-action: none;
+  }
+
+  /* High-contrast keyboard accessibility focus ring */
+  :focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: 2px;
+  }
 }
 
 /* Custom cyber scrollbars */

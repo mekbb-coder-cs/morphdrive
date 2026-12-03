@@ -17,6 +17,8 @@ import { uploadRouter } from "./routes/upload.routes.js";
 import { vehicleRouter } from "./routes/vehicle.routes.js";
 import { garageRouter } from "./routes/garage.routes.js";
 import { leaderboardRouter } from "./routes/leaderboard.routes.js";
+import { analyticsRouter } from "./routes/analytics.routes.js";
+import { adminRouter } from "./routes/admin.routes.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 
 dotenv.config();
@@ -90,6 +92,10 @@ app.use("/api/upload", uploadRouter);
 app.use("/api/vehicles", vehicleRouter);
 app.use("/api/garage", garageRouter);
 app.use("/api/leaderboard", leaderboardRouter);
+
+// Mount Analytics & Admin Routers
+app.use("/api/analytics", analyticsRouter);
+app.use("/api/admin", adminRouter);
 
 // Global Error Handler
 app.use(errorHandler);

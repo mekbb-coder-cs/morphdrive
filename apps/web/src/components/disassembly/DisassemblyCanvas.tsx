@@ -1,10 +1,12 @@
 import React, { Suspense, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls, Center, ContactShadows, Environment, Text, Html } from "@react-three/drei";
+import { OrbitControls, ContactShadows, Html } from "@react-three/drei";
 import * as THREE from "three";
 import { MachineMetadata } from "../../data/machinesData";
 import { DisassemblyModelRenderer } from "./DisassemblyModelRenderer";
 import { MachineLoadingScreen } from "../inspector/MachineLoadingScreen";
+import { StudioEnvironment } from "../3d/StudioEnvironment";
+import { ErrorBoundary } from "../common/ErrorBoundary";
 
 interface Props {
   metadata: MachineMetadata;
@@ -14,7 +16,8 @@ export const DisassemblyCanvas: React.FC<Props> = ({ metadata }) => {
   const orbitControlsRef = useRef<any>(null);
 
   return (
-    <div className="relative w-full h-full select-none overflow-hidden bg-radial from-[#12151f] to-[#08090d]">
+    <ErrorBoundary fallbackTitle="Disassembly 3D Viewport Error">
+    <div className="relative w-full h-full select-none overflow-hidden bg-[radial-gradient(ellipse_at_center,_#12151f_0%,_#08090d_100%)]">
       <Canvas
         shadows
         camera={{ position: [3.2, 2.2, 3.8], fov: 46 }}
@@ -45,7 +48,7 @@ export const DisassemblyCanvas: React.FC<Props> = ({ metadata }) => {
         <directionalLight position={[0, -4, -4]} intensity={0.3} color="#ffaa55" />
 
         <Suspense fallback={<MachineLoadingScreen />}>
-          <Environment preset="city" />
+          <StudioEnvironment variant="studio" />
 
           {/* Assembly Rig Area (Left/Center) */}
           <group position={[-0.5, 0, 0]}>
@@ -107,5 +110,6 @@ export const DisassemblyCanvas: React.FC<Props> = ({ metadata }) => {
         <gridHelper args={[14, 28, "#00f0ff", "#182030"]} position={[0, -1.201, 0]} />
       </Canvas>
     </div>
+    </ErrorBoundary>
   );
 };
