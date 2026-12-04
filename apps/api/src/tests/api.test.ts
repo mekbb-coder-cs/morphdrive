@@ -90,4 +90,43 @@ describe("MorphDrive Enterprise API Integration Test Suite", () => {
 
     expect(res.status).toBe(401);
   });
+
+  it("GET /api/analytics/student -> returns 200 with student mastery & badges", async () => {
+    const res = await request(app).get("/api/analytics/student");
+    expect(res.status).toBe(200);
+    expect(res.body.student).toBeDefined();
+    expect(res.body.badges).toBeInstanceOf(Array);
+    expect(res.body.badges.length).toBeGreaterThan(0);
+  });
+
+  it("GET /api/analytics/instructor -> returns 200 with classOverview & stepMistakes", async () => {
+    vi.spyOn(prisma.user, "count").mockResolvedValueOnce(64);
+    vi.spyOn(prisma.attempt, "count").mockResolvedValueOnce(412);
+
+    const res = await request(app).get("/api/analytics/instructor");
+    expect(res.status).toBe(200);
+    expect(res.body.classOverview).toBeDefined();
+    expect(res.body.stepMistakes).toBeInstanceOf(Array);
+    expect(res.body.stepMistakes[0].failureRatePercent).toBeGreaterThan(0);
+  });
+
+  it("GET /api/analytics/export/csv -> streams RFC 4180 CSV gradebook", async () => {
+    const res = await request(app).get("/api/analytics/export/csv");
+    expect(res.status).toBe(200);
+    expect(res.headers["content-type"]).toContain("text/csv");
+    expect(res.text).toContain("MORPHDRIVE STUDENT PERFORMANCE GRADEBOOK");
+    expect(res.text).toContain("MOST FREQUENT STEP FAILURES & MISTAKES");
+  });
+
+  it("GET /api/admin/users without token -> returns 401 Unauthorized", async () => {
+    const res = await request(app).get("/api/admin/users");
+    expect(res.status).toBe(401);
+  });
+
+  it("PATCH /api/admin/users/usr-01/role without token -> returns 401 Unauthorized", async () => {
+    const res = await request(app)
+      .patch("/api/admin/users/usr-01/role")
+      .send({ role: "INSTRUCTOR" });
+    expect(res.status).toBe(401);
+  });
 });
